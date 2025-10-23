@@ -2,7 +2,7 @@ from distutils.core import setup
 
 setup(
     name='address',
-    version='0.1.1',
+    version='0.1.2',
     url='https://github.com/SwoopSearch/pyaddress',
     author='Swoop Search LLC, Josh Gachnang, Rob Jauquet',
     author_email='Josh@SwoopSrch.com',
