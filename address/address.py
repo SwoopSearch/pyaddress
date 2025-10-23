@@ -4,12 +4,12 @@
 import re
 import csv
 import os
-import dstk
+from . import dstk
 import sys
 
 # Keep lowercase, no periods
 # Requires numbers first, then option dash plus numbers.
-street_num_regex = r'^(\d+)(-?)(\d*)$'
+street_num_regex = r'^(\d+)([-/]?)(\d*)$'
 
 apartment_regex_number = r'(#?)(\d*)(\w*)'
 cwd = os.path.dirname(os.path.realpath(__file__))
@@ -280,7 +280,7 @@ class Address:
 
     def check_zip(self, token):
         """
-        Returns true if token is matches a zip code (5 numbers). Zip code must be the last token in an address (minus anything
+        Returns true if token is matches a zip code (5 numbers or 5+4 numbers). Zip code must be the last token in an address (minus anything
         removed during preprocessing such as --2 units.
         """
         if self.zip is None:
@@ -290,7 +290,9 @@ class Address:
                 # print "zip check", len(token) == 5, re.match(r"\d{5}", token)
             if len(token) == 5 and re.match(r"\d{5}", token):
                 self.zip = self._clean(token)
-
+                return True
+            if re.match(r"\d{5}-?\d{4}", token):
+                self.zip = self._clean(token)
                 return True
         return False
 
@@ -334,13 +336,13 @@ class Address:
             return False
         # Multi word cities
         if self.city is not None and self.street_suffix is None and self.street is None:
-            print "Checking for multi part city", token.lower(), token.lower() in shortened_cities.keys()
+            # print "Checking for multi part city", token.lower(), token.lower() in shortened_cities.keys()
             if token.lower() + ' ' + self.city in self.parser.cities:
                 self.city = self._clean((token.lower() + ' ' + self.city).capitalize())
                 return True
             if token.lower() in shortened_cities.keys():
                 token = shortened_cities[token.lower()]
-                print "Checking for shorted multi part city", token.lower() + ' ' + self.city
+                # print "Checking for shorted multi part city", token.lower() + ' ' + self.city
                 if token.lower() + ' ' + self.city.lower() in self.parser.cities:
                     self.city = self._clean(token.capitalize() + ' ' + self.city.capitalize())
                     return True
@@ -694,4 +696,4 @@ class DSTKConfidenceTooLowException(Exception):
 
 if __name__ == "__main__":
     ap = AddressParser()
-    print ap.parse_address(" ".join(sys.argv[1:]))
+    print(ap.parse_address(" ".join(sys.argv[1:])))
